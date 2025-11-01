@@ -19,6 +19,11 @@ public class SeeleLang {
             return;
         }
 
+        if (!Utils.isLinux()) {
+            System.out.println("Only Linux is supported rn");
+            throw new RuntimeException("Only linux is supported");
+        }
+
         String fileName = args[0];
         Path filePath = Path.of(fileName);
         String file;
