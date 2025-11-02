@@ -20,14 +20,14 @@ public class Parser {
         } else throw new RuntimeException();
     }
 
-    public AST parse() {
-        AST rootNode = null;
+    public NodeProgram parse() {
+        NodeProgram rootNode = null;
 
         // loops through everything until theres nothing left
         while (peek() != null) {
             if (peek().getType() == TokenType.EXIT) {
                 consume();
-                rootNode = new AST(parseExpression());
+                rootNode = new NodeProgram(parseExpression());
 
                 if (peek() != null && peek().getType() == TokenType.SEMICOLON) {
                     consume();

@@ -1,7 +1,7 @@
 package dev.elysia.seelelang;
 
 import dev.elysia.seelelang.ast.Parser;
-import dev.elysia.seelelang.ast.AST;
+import dev.elysia.seelelang.ast.NodeProgram;
 import dev.elysia.seelelang.codegen.Generator;
 import dev.elysia.seelelang.lexer.Lexer;
 import dev.elysia.seelelang.lexer.Token;
@@ -36,9 +36,9 @@ public class SeeleLang {
         List<Token> tokens = new Lexer(file).tokenize();
 
         Parser parser = new Parser(tokens);
-        AST ast = parser.parse();
+        NodeProgram nodeProgram = parser.parse();
 
-        String assembly = new Generator(ast).generate();
+        String assembly = new Generator(nodeProgram).generate();
         System.out.println(assembly);
 
         makeBinary(assembly, "out");

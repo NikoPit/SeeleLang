@@ -1,12 +1,12 @@
 package dev.elysia.seelelang.codegen;
 
-import dev.elysia.seelelang.ast.AST;
+import dev.elysia.seelelang.ast.NodeProgram;
 
 public class Generator {
-    private final AST ast;
+    private final NodeProgram nodeProgram;
 
-    public Generator(AST ast) {
-        this.ast = ast;
+    public Generator(NodeProgram nodeProgram) {
+        this.nodeProgram = nodeProgram;
     }
 
     public String generate() {
@@ -14,12 +14,12 @@ public class Generator {
         assembly.append("global _start\n");
         assembly.append("_start:\n");
         assembly.append("    mov rax, 60\n");
-        assembly.append("    mov rdi, ").append(ast.getExpression().getNumber().getValue()).append("\n");
+        assembly.append("    mov rdi, ").append(nodeProgram.getExpression().getNumber().getValue()).append("\n");
         assembly.append("   syscall");
         return assembly.toString();
     }
 
-    public AST getAst() {
-        return ast;
+    public NodeProgram getAst() {
+        return nodeProgram;
     }
 }
