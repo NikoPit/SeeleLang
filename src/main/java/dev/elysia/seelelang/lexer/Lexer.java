@@ -54,6 +54,12 @@ public class Lexer {
                 consume();
             } else if (peek() == ' ') {
                 consume();
+            } else if (peek() == '(') {
+                consume();
+                tokens.add(new Token(TokenType.OPEN_PAREN, null));
+            } else if (peek() == ')')  {
+                consume();
+                tokens.add(new Token(TokenType.CLOSE_PAREN, null));
             } else {
                 throw new RuntimeException("Unknown character at index " + index);
             }

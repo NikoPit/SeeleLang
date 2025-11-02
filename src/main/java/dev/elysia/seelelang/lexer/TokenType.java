@@ -1,7 +1,9 @@
 package dev.elysia.seelelang.lexer;
 
 public enum TokenType {
-    EXIT(true), INTEGER(false), SEMICOLON(false);
+    EXIT(true), INTEGER(false), SEMICOLON(false),
+
+    OPEN_PAREN(false), CLOSE_PAREN(false),;
 
     private final boolean isWord;
 
