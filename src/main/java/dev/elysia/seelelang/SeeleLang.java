@@ -35,6 +35,11 @@ public class SeeleLang {
 
         List<Token> tokens = new Lexer(file).tokenize();
 
+        for (Token token : tokens) {
+            System.out.println(token.getType());
+            System.out.println(token.getValue());
+        }
+
         Parser parser = new Parser(tokens);
         NodeProgram nodeProgram = parser.parse();
 

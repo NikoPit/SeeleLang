@@ -21,52 +21,54 @@ public class Lexer {
 
     public List<Token> tokenize() {
         List<Token> tokens = new ArrayList<>();
-        StringBuilder buffer = new StringBuilder();
 
         while (!peekString().isEmpty()) {
-            if (Character.isAlphabetic(peek())) {
-                buffer.append(consume());
+            skipWhitespace();
 
-                while (peek() != ' ' && peek() != ';') {
-                    buffer.append(consume());
-                }
-
-                // words check
-                TokenType tokenType = TokenType.fromString(buffer.toString());
-                if (tokenType != null) {
-                    tokens.add(new Token(tokenType, null));
-                    buffer.delete(0, buffer.length());
-                    continue;
-                } else {
-                    throw new RuntimeException();
-                }
-            } else if (Character.isDigit(peek())) {
-                buffer.append(consume());
-
-                while (Character.isDigit(peek())) {
-                    buffer.append(consume());
-                }
-
-                tokens.add(new Token(TokenType.INTEGER, buffer.toString()));
-                buffer.delete(0, buffer.length());
-            } else if (peek() == ';') {
-                tokens.add(new Token(TokenType.SEMICOLON, null));
-                consume();
-            } else if (peek() == ' ') {
-                consume();
-            } else if (peek() == '(') {
-                consume();
-                tokens.add(new Token(TokenType.OPEN_PAREN, null));
-            } else if (peek() == ')')  {
-                consume();
-                tokens.add(new Token(TokenType.CLOSE_PAREN, null));
-            } else {
-                throw new RuntimeException("Unknown character at index " + index);
+            if (Character.isDigit(peek())) {
+                tokens.add(readNumber());
+                continue;
             }
+
+            tokens.add(readWord());
         }
 
         index = 0;
         return tokens;
+    }
+
+    private Token readWord() {
+        StringBuilder buffer = new StringBuilder();
+
+        buffer.append(consume());
+
+        while (peek() != ' ' && peek() != ';' && peek() != '(' && peek() != ')' && peek() != ',' && !peekString().isEmpty()) {
+            buffer.append(consume());
+        }
+
+        // words check
+        TokenType tokenType = TokenType.fromString(buffer.toString());
+        if (tokenType != null) {
+            return new Token(tokenType, null);
+        } else {
+            return new Token(TokenType.IDENTIFIER,buffer.toString());
+        }
+    }
+
+    private Token readNumber() {
+        StringBuilder buffer = new StringBuilder();
+
+        while (index < src.length() && Character.isDigit(peek())) {
+            buffer.append(consume());
+        }
+
+        return new Token(TokenType.INTEGER, buffer.toString());
+    }
+
+    private void skipWhitespace() {
+        while (Character.isWhitespace(peek())) {
+            consume();
+        }
     }
 
     public char consume() {

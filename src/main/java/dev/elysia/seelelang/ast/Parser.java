@@ -1,6 +1,7 @@
 package dev.elysia.seelelang.ast;
 
-import dev.elysia.seelelang.ast.nodes.NodeExpression;
+import dev.elysia.seelelang.CompileException;
+import dev.elysia.seelelang.ast.nodes.*;
 import dev.elysia.seelelang.lexer.Token;
 import dev.elysia.seelelang.lexer.TokenType;
 
@@ -16,25 +17,43 @@ public class Parser {
 
     private NodeExpression parseExpression() {
         if (peek().getType() == TokenType.INTEGER) {
-            return new NodeExpression(consume());
+            return new NodeExprNumber(consume());
+        } else if (peek().getType() == TokenType.IDENTIFIER) {
+            return new NodeExprIdentifier(consume());
         } else throw new RuntimeException();
     }
 
+    private NodeStatement parseStatement() {
+        if (peek().getType() == TokenType.EXIT) {
+            consume();
+            NodeExpression nodeExpr = parseExpression();
+
+            if (peek().getType() != TokenType.SEMICOLON) {
+                throw new CompileException("Expected ;");
+            } else consume();
+
+            return new NodeExit(nodeExpr);
+        } else if (peek().getType() == TokenType.VAR) {
+            if (peek(1).getType() != TokenType.IDENTIFIER) throw new CompileException("Expected identifier");
+            if (peek(2).getType() != TokenType.EQUAL) throw new CompileException("Expected =");
+            if (peek(4).getType() != TokenType.SEMICOLON) throw new CompileException("Expected ;");
+
+            consume();
+            Token identifier = consume();
+            consume();
+            NodeExpression expr = parseExpression();
+            consume();
+
+            return new NodeVar(identifier, expr);
+        } else throw new CompileException("Expected exit statement");
+    }
+
     public NodeProgram parse() {
-        NodeProgram rootNode = null;
+        NodeProgram rootNode = new NodeProgram();
 
         // loops through everything until theres nothing left
         while (peek() != null) {
-            if (peek().getType() == TokenType.EXIT) {
-                consume();
-                rootNode = new NodeProgram(parseExpression());
-
-                if (peek() != null && peek().getType() == TokenType.SEMICOLON) {
-                    consume();
-                } else {
-                    throw new RuntimeException("Expected semicolon");
-                }
-            }
+            rootNode.getStatements().add(parseStatement());
         }
 
         index = 0;
@@ -49,9 +68,13 @@ public class Parser {
     }
 
     private Token peek() {
+        return peek(0);
+    }
+
+    private Token peek(int offset) {
         if (index >= tokens.size()) {
             return null; // Return null character if at end of input
         }
-        return tokens.get(index);
+        return tokens.get(index + offset);
     }
 }

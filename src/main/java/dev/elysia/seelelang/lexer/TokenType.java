@@ -1,24 +1,27 @@
 package dev.elysia.seelelang.lexer;
 
 public enum TokenType {
-    EXIT(true), INTEGER(false), SEMICOLON(false),
+    EXIT("exit"),VAR("var"), EQUAL("="),
+    INTEGER(null), SEMICOLON(";"),
 
-    OPEN_PAREN(false), CLOSE_PAREN(false),;
+    OPEN_PAREN("("), CLOSE_PAREN(")"),
 
-    private final boolean isWord;
+    IDENTIFIER(null),;
 
-    TokenType(boolean isWord) {
-        this.isWord = isWord;
+    private final String word;
+
+    TokenType(String word) {
+        this.word = word;
     }
 
-    public boolean isWord() {
-        return isWord;
+    public String getWord() {
+        return word;
     }
 
-    public static TokenType fromString(String string) {
-        for (TokenType value : values()) {
-            if (value.isWord() && value.name().equalsIgnoreCase(string)) {
-                return value;
+    public static TokenType fromString(String word) {
+        for (TokenType tokenType : TokenType.values()) {
+            if (tokenType.word != null && tokenType.word.equals(word)) {
+                return tokenType;
             }
         }
         return null;

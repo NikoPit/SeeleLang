@@ -1,10 +1,12 @@
 package dev.elysia.seelelang.ast;
 
-import dev.elysia.seelelang.ast.nodes.NodeExit;
-import dev.elysia.seelelang.ast.nodes.NodeExpression;
+import java.util.ArrayList;
+import java.util.List;
 
-public class NodeProgram extends NodeExit {
-    public NodeProgram(NodeExpression expression) {
-        super(expression);
+public class NodeProgram {
+    private final List<NodeStatement> statements = new ArrayList<>();
+
+    public List<NodeStatement> getStatements() {
+        return statements;
     }
 }
